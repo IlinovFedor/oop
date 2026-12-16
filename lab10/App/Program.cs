@@ -1,3 +1,4 @@
+using ConsoleMenu;
 using Transport;
 
 namespace App;
@@ -12,37 +13,6 @@ public class Program
     }
 }
 
-public class Menu(params KeyValuePair<string, Action>[] actions)
-{
-    public void Show()
-    {
-        int command;
-        do
-        {
-            for (int i = 0; i < actions.Length; i++)
-                Console.WriteLine($"{i + 1}. {actions[i].Key}");
-            Console.WriteLine("0. Back");
-
-            Inputer.Input(out command);
-            if (1 <= command && command <= actions.Length)
-            {
-                try
-                {
-                    actions[command - 1].Value();
-                }
-                catch (Exception e)
-                {
-                    Console.WriteLine($"\nUnexpected error: {e.Message}");
-                }
-            }
-            else if (command != 0)
-            {
-                Console.WriteLine("Unknown command");
-            }
-        } while (command != 0);
-    }
-}
-
 public class Inputer
 {
     private const int VehicleCount = 10;
@@ -54,34 +24,6 @@ public class Inputer
             new KeyValuePair<string, Action>("Part 2: queries", ShowMenuPart2),
             new KeyValuePair<string, Action>("Part 3: interfaces", ShowMenuPart3)
         ).Show();
-    }
-
-    public static void Input<T>(out T data) where T : IParsable<T>
-    {
-        while (true)
-        {
-            var buf = Console.ReadLine();
-            if (T.TryParse(buf, null, out var parsed))
-            {
-                data = parsed;
-                return;
-            }
-
-            Console.WriteLine("Invalid input. Try again :(");
-        }
-    }
-
-    private static int ReadInt(string prompt, int min, int max)
-    {
-        while (true)
-        {
-            Console.WriteLine($"{prompt} ({min}-{max}):");
-            Input(out int value);
-            if (min <= value && value <= max)
-                return value;
-
-            Console.WriteLine("Value is out of range. Try again.");
-        }
     }
 
     private static Vehicle[] CreateVehicles()
@@ -158,7 +100,7 @@ public class Inputer
         for (int i = 0; i < types.Length; i++)
             Console.WriteLine($"{i + 1}. {types[i].Name}");
 
-        var type = types[ReadInt("Choose type", 1, types.Length) - 1];
+        var type = types[ConsoleInput.ReadInt("Choose type", 1, types.Length) - 1];
         Console.WriteLine($"{type.Name}: {VehicleQueries.CountByType(vehicles, type)}");
     }
 
@@ -169,7 +111,7 @@ public class Inputer
 
     private static void ActionCarsWithMinCapacity(Vehicle[] vehicles)
     {
-        var minCapacity = ReadInt("Enter number of seats", Car.MinCapacity, Car.MaxCapacity);
+        var minCapacity = ConsoleInput.ReadInt("Enter number of seats", Car.MinCapacity, Car.MaxCapacity);
         var cars = VehicleQueries.GetCarsWithMinCapacity(vehicles, minCapacity);
         if (cars.Length == 0)
             Console.WriteLine("Not found");
@@ -222,7 +164,7 @@ public class Inputer
         Array.Sort(vehicles, comparer);
         PrintVehicles(vehicles);
 
-        var year = ReadInt("Enter year", Vehicle.MinYear, Vehicle.MaxYear);
+        var year = ConsoleInput.ReadInt("Enter year", Vehicle.MinYear, Vehicle.MaxYear);
         var target = new Vehicle("Ford", "Model T", year);
         var index = VehicleQueries.BinarySearch(vehicles, target, comparer);
         if (index < 0)
@@ -254,7 +196,7 @@ public class Inputer
 
     private static void ActionInit(IInit[] items)
     {
-        var index = ReadInt("Choose element", 1, items.Length);
+        var index = ConsoleInput.ReadInt("Choose element", 1, items.Length);
         items[index - 1].Init();
         PrintItems(items);
     }
@@ -282,8 +224,8 @@ public class Inputer
         PrintCopies(original, clone, shallow);
 
         var wagonCount = original.WagonCapacities.Length;
-        var wagon = ReadInt("Enter wagon number", 1, wagonCount);
-        var capacity = ReadInt("Enter new number of seats", Train.MinWagonCapacity, Train.MaxWagonCapacity);
+        var wagon = ConsoleInput.ReadInt("Enter wagon number", 1, wagonCount);
+        var capacity = ConsoleInput.ReadInt("Enter new number of seats", Train.MinWagonCapacity, Train.MaxWagonCapacity);
         original.SetWagonCapacity(wagon - 1, capacity);
 
         PrintCopies(original, clone, shallow);

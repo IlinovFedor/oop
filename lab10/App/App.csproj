@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Transport\Transport.csproj" />
+    <ProjectReference Include="..\..\ConsoleMenu\ConsoleMenu.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,7 +1,22 @@
-namespace Transport;
+namespace ConsoleMenu;
 
 public static class ConsoleInput
 {
+    public static void Input<T>(out T data) where T : IParsable<T>
+    {
+        while (true)
+        {
+            var buf = Console.ReadLine();
+            if (T.TryParse(buf, null, out var parsed))
+            {
+                data = parsed;
+                return;
+            }
+
+            Console.WriteLine("Invalid input. Try again :(");
+        }
+    }
+
     public static int ReadInt(string prompt, int min, int max)
     {
         int value;
