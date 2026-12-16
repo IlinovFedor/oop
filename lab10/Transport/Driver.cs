@@ -2,14 +2,12 @@ namespace Transport;
 
 public class Driver : IInit
 {
-    private static readonly Random random = new();
-    private static readonly string[] lastNames = ["Ivanov", "Petrov", "Sidorov", "Kuznetsov", "Smirnov"];
-    private static readonly string[] firstNames = ["Ivan", "Petr", "Sergey", "Alexey", "Dmitry"];
-    private static readonly string[] patronymics = ["Ivanovich", "Petrovich", "Sergeevich", "Alexeevich", "Dmitrievich"];
+    private static readonly Random Random = new();
+    private static readonly string[] LastNames = ["Ivanov", "Petrov", "Sidorov", "Kuznetsov", "Smirnov"];
+    private static readonly string[] FirstNames = ["Ivan", "Petr", "Sergey", "Alexey", "Dmitry"];
 
     private string lastName = "";
     private string firstName = "";
-    private string patronymic = "";
 
     public string LastName
     {
@@ -23,43 +21,33 @@ public class Driver : IInit
         set => firstName = CheckText(value, "First name");
     }
 
-    public string Patronymic
-    {
-        get => patronymic;
-        set => patronymic = CheckText(value, "Patronymic");
-    }
-
     public Driver()
     {
-        LastName = "Unknown";
-        FirstName = "Unknown";
-        Patronymic = "Unknown";
+        LastName = "Ivanov";
+        FirstName = "Ivan";
     }
 
-    public Driver(string lastName, string firstName, string patronymic)
+    public Driver(string lastName, string firstName)
     {
         LastName = lastName;
         FirstName = firstName;
-        Patronymic = patronymic;
     }
 
     public void Show()
     {
-        Console.WriteLine($"Driver: {LastName} {FirstName} {Patronymic}");
+        Console.WriteLine($"Driver: {LastName} {FirstName}");
     }
 
     public void Init()
     {
-        ConsoleInput.ReadString("Last name: ", value => LastName = value);
-        ConsoleInput.ReadString("First name: ", value => FirstName = value);
-        ConsoleInput.ReadString("Patronymic: ", value => Patronymic = value);
+        LastName = ConsoleInput.ReadText("Last name: ");
+        FirstName = ConsoleInput.ReadText("First name: ");
     }
 
     public void RandomInit()
     {
-        LastName = lastNames[random.Next(lastNames.Length)];
-        FirstName = firstNames[random.Next(firstNames.Length)];
-        Patronymic = patronymics[random.Next(patronymics.Length)];
+        LastName = LastNames[Random.Next(LastNames.Length)];
+        FirstName = FirstNames[Random.Next(FirstNames.Length)];
     }
 
     private static string CheckText(string value, string name)

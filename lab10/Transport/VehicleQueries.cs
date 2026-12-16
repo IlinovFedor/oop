@@ -1,6 +1,6 @@
 namespace Transport;
 
-public static class Depot
+public static class VehicleQueries
 {
     public static int CountByType(Vehicle[] vehicles, Type type)
     {
@@ -13,48 +13,37 @@ public static class Depot
         return count;
     }
 
-    public static int GetExpressSeatCount(Vehicle[] vehicles, int number)
+    public static int GetExpressSeatCount(Vehicle[] vehicles)
     {
         var sum = 0;
         foreach (var vehicle in vehicles)
         {
             var express = vehicle as Express;
-            if (express != null && express.Number == number)
+            if (express != null)
                 sum += express.GetSeatCount();
         }
         return sum;
     }
 
-    public static string[] GetCarPlates(Vehicle[] vehicles, int minYear)
+    public static Car[] GetCarsWithMinCapacity(Vehicle[] vehicles, int minCapacity)
     {
-        var count = 0;
+        var cars = new List<Car>();
         foreach (var vehicle in vehicles)
         {
-            if (vehicle is Car car && car.Year >= minYear)
-                count++;
+            if (vehicle is Car car && car.Capacity >= minCapacity)
+                cars.Add(car);
         }
-
-        var plates = new string[count];
-        var index = 0;
-        foreach (var vehicle in vehicles)
-        {
-            if (vehicle is Car car && car.Year >= minYear)
-            {
-                plates[index] = car.Plate;
-                index++;
-            }
-        }
-        return plates;
+        return cars.ToArray();
     }
 
-    public static int BinarySearch(Vehicle[] sorted, Vehicle target, IComparer<Vehicle> comparer)
+    public static int BinarySearch(Vehicle[] vehicles, Vehicle target, IComparer<Vehicle> comparer)
     {
         var left = 0;
-        var right = sorted.Length - 1;
+        var right = vehicles.Length - 1;
         while (left <= right)
         {
             var middle = left + (right - left) / 2;
-            var result = comparer.Compare(sorted[middle], target);
+            var result = comparer.Compare(vehicles[middle], target);
             if (result == 0)
                 return middle;
             if (result < 0)

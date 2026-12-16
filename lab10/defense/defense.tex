@@ -33,8 +33,8 @@
 
 \begin{verbatim}
 Vehicle (транспортное средство): Brand, Model, Year
-+-- Car (автомобиль): Plate, Capacity
-+-- Train (поезд): Number, Direction, int[] WagonCapacities
++-- Car (автомобиль): Capacity
++-- Train (поезд): int[] WagonCapacities
     +-- Express (экспресс): MaxSpeed
 \end{verbatim}
 
@@ -52,51 +52,51 @@ Vehicle (транспортное средство): Brand, Model, Year
 \midrule
 \endhead
 Библиотека классов & проект \code{Transport/Transport.csproj} \\
-Поля & закрытые поля \code{brand}, \code{year}, \code{plate}, \code{wagonCapacities} и т.\,д. в каждом классе \\
+Поля & закрытые поля \code{brand}, \code{year}, \code{capacity}, \code{wagonCapacities} и т.\,д. в каждом классе \\
 Свойства с проверкой ограничений &
-\code{Vehicle.cs:17--33}: марка и модель не пустые, год от 1886 до текущего\newline
-\code{Car.cs:15--30}: номер в формате \code{A123BC}, мест от 1 до 9\newline
-\code{Train.cs:19--43}: номер 1--999, 1--20 вагонов, в вагоне 1--150 мест\newline
-\code{Express.cs:13}: скорость 140--400\newline
+\code{Vehicle.cs:14--30}: марка и модель не пустые, год от 1908 (Ford Model T) до текущего\newline
+\code{Car.cs:10--14}: мест от 1 до 9\newline
+\code{Train.cs:12--24}: 8--20 вагонов, в вагоне 36--54 места\newline
+\code{Express.cs:10}: скорость 140--400\newline
 при неверном значении бросается \code{ArgumentException} \\
 Конструкторы: без параметров, с параметрами, копирования &
-\code{Vehicle.cs:35, 42, 49}\newline \code{Car.cs:32, 38, 44}\newline
-\code{Train.cs:45, 52, 60}\newline \code{Express.cs:19, 24, 30} \\
-\code{Show()} & \code{virtual} в \code{Vehicle.cs:56}; \code{override} в \code{Car.cs:50}, \code{Train.cs:81}, \code{Express.cs:35} \\
-\code{Init()} --- ввод с клавиатуры & \code{Vehicle.cs:66}, переопределён в каждом наследнике: сначала \code{base.Init()}, потом свои поля. При неверном вводе значение спрашивается заново (\code{ConsoleInput.cs}) \\
-\code{RandomInit()} --- ДСЧ & \code{Vehicle.cs:73} и переопределения в наследниках \\
-\code{Equals(object obj)} & \code{Vehicle.cs:79}: сравнивает точный тип (\code{GetType()}) и поля. Наследники вызывают \code{base.Equals} и сравнивают свои поля; в \code{Train.cs:119} массив вагонов сравнивается поэлементно \\
+\code{Vehicle.cs:32, 39, 46}\newline \code{Car.cs:16, 21, 26}\newline
+\code{Train.cs:26, 33, 39}\newline \code{Express.cs:16, 21, 27} \\
+\code{ShowVirtual()} & \code{virtual} в \code{Vehicle.cs:53}; \code{override} в \code{Car.cs:31}, \code{Train.cs:58}, \code{Express.cs:32} \\
+\code{Init()} --- ввод с клавиатуры & \code{Vehicle.cs:63}, переопределён в каждом наследнике: сначала \code{base.Init()}, потом свои поля. При неверном вводе значение спрашивается заново (\code{ConsoleInput.cs}) \\
+\code{RandomInit()} --- ДСЧ & \code{Vehicle.cs:70} и переопределения в наследниках \\
+\code{Equals(object obj)} & \code{Vehicle.cs:77}: сравнивает точный тип (\code{GetType()}) и поля. Наследники вызывают \code{base.Equals} и сравнивают свои поля; в \code{Train.cs:89} массив вагонов сравнивается поэлементно \\
 Проект, подключающий библиотеку & \code{App/App.csproj}, \code{ProjectReference} на \code{Transport} \\
-Массив из объектов всех типов, заполненный ДСЧ & \code{Program.cs:104} \code{CreateVehicles}: первые 4 элемента разных типов, остальные случайные, у всех \code{RandomInit()} \\
-Просмотр через обычные и виртуальные функции & \code{Program.cs:145}, меню \textbf{3} \\
+Массив из объектов всех типов, заполненный ДСЧ & \code{Program.cs:87} \code{CreateVehicles}: первые 4 элемента разных типов, остальные случайные, у всех \code{RandomInit()} \\
+Просмотр через обычные и виртуальные функции & \code{Program.cs:124}, меню \textbf{1}: каждый раз новый массив, выводится дважды \\
 \bottomrule
 \end{longtable}
 
 \subsection*{Виртуальные и невиртуальные функции (спросят точно)}
 \begin{itemize}
-  \item \code{Show()} объявлен \code{virtual} и переопределён через \code{override}. Работает \textbf{позднее связывание}: метод выбирается во время выполнения по \emph{реальному типу объекта}. У элемента \code{Vehicle[]}, в котором лежит \code{Car}, вызовется \code{Car.Show()}.
-  \item \code{Print()} невиртуальный, в наследниках скрыт через \code{new} (\code{Car.cs:55}, \code{Train.cs:86}, \code{Express.cs:40}). Работает \textbf{раннее связывание}: метод выбирает компилятор по \emph{типу ссылки}. Ссылка типа \code{Vehicle}~--- значит всегда \code{Vehicle.Print()}, печатаются только марка, модель и год.
+  \item \code{ShowVirtual()} объявлен \code{virtual} и переопределён через \code{override}. Работает \textbf{позднее связывание}: метод выбирается во время выполнения по \emph{реальному типу объекта}. У элемента \code{Vehicle[]}, в котором лежит \code{Car}, вызовется \code{Car.ShowVirtual()}.
+  \item \code{ShowNonVirtual()} невиртуальный, в наследниках скрыт через \code{new} (\code{Car.cs:36}, \code{Train.cs:63}, \code{Express.cs:37}). Работает \textbf{раннее связывание}: метод выбирает компилятор по \emph{типу ссылки}. Ссылка типа \code{Vehicle}~--- значит всегда \code{Vehicle.ShowNonVirtual()}, печатаются только марка, модель и год.
 \end{itemize}
 
 \section{Часть 2. Динамическая идентификация типов}
 
-Запросы в \code{Transport/Depot.cs}, в меню пункт \textbf{4}. С клавиатуры вводится только параметр запроса.
+Запросы~--- статические методы статического класса \code{Transport/VehicleQueries.cs}. Объект этого класса создать нельзя, массив передаётся в каждый метод параметром: \code{VehicleQueries.CountByType(vehicles, ...)}. В меню пункт \textbf{2}. При входе создаётся массив и выводится (\code{Program.cs:139}), в подменю его можно вывести снова или пересоздать. С клавиатуры вводится только параметр запроса.
 
 \begin{longtable}{@{}P{5.8cm}P{4.4cm}P{5.6cm}@{}}
 \toprule
 \textbf{Запрос} & \textbf{Где} & \textbf{Оператор RTTI} \\
 \midrule
 \endhead
-Количество транспорта заданного типа & \code{Depot.cs:5} \code{CountByType} & \code{GetType() == typeof(...)}, тип выбирается в \code{Program.cs:168} \\
-Количество пассажиров во всех вагонах экспресса с заданным номером (из списка методички) & \code{Depot.cs:16} \code{GetExpressSeatCount} & \code{as Express} + проверка на \code{null} \\
-Номера автомобилей не старше заданного года & \code{Depot.cs:28} \code{GetCarPlates} & \code{is Car car} \\
+Количество транспорта заданного типа & \code{VehicleQueries.cs:5} \code{CountByType} & \code{GetType() == typeof(...)}, тип выбирается в \code{Program.cs:161} \\
+Количество пассажиров во всех вагонах экспресса (из списка методички) & \code{VehicleQueries.cs:16} \code{GetExpressSeatCount} & \code{as Express} + проверка на \code{null} \\
+Автомобили, в которых мест не меньше заданного (выводятся сами машины) & \code{VehicleQueries.cs:28} \code{GetCarsWithMinCapacity} & \code{is Car car} \\
 \bottomrule
 \end{longtable}
 
 \begin{itemize}
   \item \code{is} проверяет совместимость с типом, наследник тоже подходит: \code{express is Train} даёт \code{true}.
   \item \code{as} приводит тип и при неудаче возвращает \code{null}, а не бросает исключение.
-  \item \code{typeof} вместе с \code{GetType()} сравнивает \textbf{точный} тип, поэтому при подсчёте поездов экспрессы не учитываются (тест \code{DepotTests.CountByType\_CountsOnlyExactType}).
+  \item \code{typeof} вместе с \code{GetType()} сравнивает \textbf{точный} тип, поэтому при подсчёте поездов экспрессы не учитываются (тест \code{VehicleQueriesTests.CountByType\_CountsOnlyExactType}).
 \end{itemize}
 
 \section{Часть 3. Интерфейсы}
@@ -107,36 +107,35 @@ Vehicle (транспортное средство): Brand, Model, Year
 \midrule
 \endhead
 Интерфейс \code{IInit} с \code{Init()} и \code{RandomInit()} & \code{Transport/IInit.cs}, реализует \code{Vehicle} (\code{Vehicle.cs:3}) \\
-Сортировка через \code{IComparable} и \code{Array.Sort} & \code{Vehicle.CompareTo}, \code{Vehicle.cs:92}, по году. Вызов \code{Program.cs:216}, меню \textbf{5\,→\,1} \\
-Сортировка по другому критерию через \code{IComparer} & \code{BrandComparer.cs}: по марке, при равных марках по модели. Вызов \code{Program.cs:222}, меню \textbf{5\,→\,2} \\
-Поиск через \code{IComparer} & \code{Array.BinarySearch(..., comparer)}, \code{Program.cs:233} \\
-Свой бинарный поиск & \code{Depot.cs:50} \code{BinarySearch}, меню \textbf{5\,→\,3} \\
-Класс вне иерархии, реализующий \code{IInit} & \code{Driver.cs} (фамилия, имя, отчество) \\
-Массив \code{IInit[]} из объектов иерархии и нового класса, показ \code{Init()} и \code{RandomInit()} & \code{Program.cs:239}, меню \textbf{5\,→\,4} \\
-\code{ICloneable.Clone()} & \code{Vehicle.cs:101}, в наследниках через конструктор копирования \\
-\code{ShallowCopy()} через \code{MemberwiseClone()} & \code{Vehicle.cs:106} \\
-Разница клонирования и поверхностного копирования & \code{Program.cs:277}, меню \textbf{5\,→\,5} \\
+Сортировка через \code{IComparable} и \code{Array.Sort} & \code{Vehicle.CompareTo}, \code{Vehicle.cs:85}, по всем полям: марка, при равных марках модель, при равных моделях год. Вызов \code{Program.cs:209}, меню \textbf{3\,→\,1\,→\,1} \\
+Сортировка по другому критерию через \code{IComparer} & \code{YearComparer.cs}: по году. Вызов \code{Program.cs:215}, меню \textbf{3\,→\,1\,→\,2} \\
+Поиск через \code{IComparer} и свой бинарный поиск & \code{VehicleQueries.cs:39} \code{BinarySearch} ищет в переданном массиве, сравнивает через \code{YearComparer} (по году). Вызов \code{Program.cs:227}, выводит найденный объект или \code{Not found}, меню \textbf{3\,→\,1\,→\,3} \\
+Класс вне иерархии, реализующий \code{IInit} & \code{Driver.cs} (фамилия, имя) \\
+Массив \code{IInit[]} из объектов иерархии и нового класса, показ \code{Init()} и \code{RandomInit()} & \code{Program.cs:236}, меню \textbf{3\,→\,2}: свой массив из \code{Vehicle}, \code{Car}, \code{Train}, \code{Express} и \code{Driver} \\
+\code{ICloneable.Clone()} & \code{Vehicle.cs:100}, в наследниках через конструктор копирования \\
+\code{ShallowCopy()} через \code{MemberwiseClone()} & \code{Vehicle.cs:105} \\
+Разница клонирования и поверхностного копирования & \code{Program.cs:278}, меню \textbf{3\,→\,3}: случайный поезд, номер вагона и новая вместимость вводятся с клавиатуры \\
 \bottomrule
 \end{longtable}
 
 \subsection*{Clone и ShallowCopy (спросят точно)}
 \begin{itemize}
   \item \code{MemberwiseClone()} копирует поля побитово. Ссылочное поле \code{int[] WagonCapacities} копируется \textbf{как ссылка}: у оригинала и копии \textbf{один массив}.
-  \item \code{Clone()} вызывает конструктор копирования \code{Train(Train mold)} (\code{Train.cs:60}), который создаёт \textbf{новый массив} через \code{CopyArray}~--- глубокое копирование.
+  \item \code{Clone()} вызывает конструктор копирования \code{Train(Train v)} (\code{Train.cs:39}), который создаёт \textbf{новый массив} через \code{(int[])v.WagonCapacities.Clone()}~--- глубокое копирование: \code{Array.Clone()} копирует элементы в новый массив, а для \code{int} это полная независимая копия.
   \item Демонстрация: у оригинала меняется первый вагон. Поверхностная копия меняется вместе с ним (массив общий), клон остаётся прежним.
 \end{itemize}
 
 \subsection*{Почему в сортировке и поиске один компаратор}
-Бинарный поиск работает только на массиве, отсортированном \textbf{тем же} критерием, поэтому \code{ActionSearch} сначала сортирует через \code{BrandComparer}, потом ищет.
-Если элемента нет: \code{Array.BinarySearch} возвращает отрицательное число (\code{\textasciitilde} от позиции вставки), свой поиск возвращает \code{-1}.
+Бинарный поиск работает только на массиве, отсортированном \textbf{тем же} критерием, поэтому \code{ActionSearch} сначала сортирует через \code{YearComparer}, потом ищет.
+Если транспорта с искомым годом несколько, найдётся любой из них. Если элемента нет, поиск возвращает \code{-1}.
+В тестах свой поиск сверяется со стандартным \code{Array.BinarySearch}: на каждом элементе массива они возвращают один и тот же индекс.
 
 \section{Тесты и покрытие}
 
 \begin{itemize}
-  \item xUnit, проект \code{Tests/}, 60 тестов, все проходят.
-  \item Покрытие библиотеки \code{Transport}: \textbf{100\,\% строк, 99\,\% ветвлений}. Не покрыт только конец ввода (Ctrl+D), когда \code{ReadLine} возвращает \code{null}.
+  \item xUnit, проект \code{Tests/}, 40 тестов, все проходят.
+  \item Покрытие библиотеки \code{Transport}: \textbf{71\,\% строк, 80\,\% ветвлений}. Не покрыты методы, работающие с консолью (\code{Init}, \code{ShowVirtual}/\code{ShowNonVirtual}, \code{Show}), и \code{RandomInit}: случайный результат не с чем сравнить, а диапазоны значений проверяют сеттеры.
   \item Запуск: \code{dotnet test Tests --collect:"XPlat Code Coverage"}; в Rider: Unit Tests → Cover All Tests.
-  \item Ввод с клавиатуры в тестах подменяется через \code{Console.SetIn}, вывод перехватывается через \code{Console.SetOut} (\code{Tests/TestConsole.cs}).
 \end{itemize}
 
 \begin{longtable}{@{}P{6.2cm}P{10.3cm}@{}}
@@ -144,22 +143,22 @@ Vehicle (транспортное средство): Brand, Model, Year
 \textbf{Файл} & \textbf{Что проверяет} \\
 \midrule
 \endhead
-\code{VehicleTests}, \code{CarTests}, \code{TrainTests}, \code{ExpressTests} & конструкторы, границы свойств, \code{Equals}, \code{Clone}/\code{ShallowCopy}, \code{Show}/\code{Print}, \code{Init} с неверным вводом, \code{RandomInit} \\
-\code{DepotTests} & запросы на 0, 1 и n совпадений; бинарный поиск: пустой массив, каждый элемент, отсутствующий слева, в середине и справа \\
-\code{SortTests}, \code{BrandComparerTests}, \code{DriverTests} & сортировки, компаратор с \code{null}, класс \code{Driver} \\
+\code{VehicleTests}, \code{CarTests}, \code{TrainTests}, \code{ExpressTests} & конструкторы, границы свойств, \code{Equals}, \code{Clone}/\code{ShallowCopy} \\
+\code{VehicleQueriesTests} & запросы на 0, 1 и n совпадений; бинарный поиск: пустой массив, каждый элемент, отсутствующий слева, в середине и справа \\
+\code{SortTests}, \code{YearComparerTests}, \code{DriverTests} & сортировки, компаратор с \code{null}, класс \code{Driver} \\
 \bottomrule
 \end{longtable}
 
 \section{Сценарий показа}
 \begin{enumerate}
-  \item \textbf{3}: \code{Show()} и \code{Print()} на одном массиве.
-  \item \textbf{4\,→\,1}: тип Train~--- экспрессы не посчитаются, объяснить почему.
-  \item \textbf{4\,→\,2}: номер экспресса из выведенного списка, посчитать пассажиров.
-  \item \textbf{4\,→\,3}: ввести год, получить номера машин.
-  \item \textbf{5\,→\,1}, \textbf{5\,→\,2}: две сортировки.
-  \item \textbf{5\,→\,3}: марка и модель из списка~--- оба поиска дают одинаковый индекс; затем несуществующая пара и разница в ответах.
-  \item \textbf{5\,→\,4}: массив \code{IInit}, RandomInit, затем Init для \code{Driver} (5-й элемент).
-  \item \textbf{5\,→\,5}: Clone и ShallowCopy.
+  \item \textbf{1}: \code{ShowVirtual()} и \code{ShowNonVirtual()} на одном массиве.
+  \item \textbf{2\,→\,1}: тип Train~--- экспрессы не посчитаются, объяснить почему.
+  \item \textbf{2\,→\,2}: посчитать пассажиров во всех экспрессах.
+  \item \textbf{2\,→\,3}: ввести число мест, получить список машин.
+  \item \textbf{3\,→\,1\,→\,1}, \textbf{3\,→\,1\,→\,2}: две сортировки.
+  \item \textbf{3\,→\,1\,→\,3}: год из списка~--- выводится найденный транспорт; затем год, которого нет~--- \code{Not found}.
+  \item \textbf{3\,→\,2}: массив \code{IInit}, RandomInit, затем Init для \code{Driver} (5-й элемент).
+  \item \textbf{3\,→\,3}: Clone и ShallowCopy, изменить один вагон оригинала.
 \end{enumerate}
 
 \section{Что ещё нужно для отчёта}

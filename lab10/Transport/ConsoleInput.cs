@@ -2,31 +2,32 @@ namespace Transport;
 
 public static class ConsoleInput
 {
-    public static void ReadString(string prompt, Action<string> assign)
+    public static int ReadInt(string prompt, int min, int max)
     {
-        while (true)
+        int value;
+        bool isCorrect;
+        do
         {
-            Console.WriteLine(prompt);
-            var line = Console.ReadLine() ?? "";
-            try
-            {
-                assign(line.Trim());
-                return;
-            }
-            catch (ArgumentException e)
-            {
-                Console.WriteLine(e.Message);
-            }
-        }
+            Console.WriteLine($"{prompt} ({min}-{max}):");
+            isCorrect = int.TryParse(Console.ReadLine(), out value) && min <= value && value <= max;
+            if (!isCorrect)
+                Console.WriteLine($"Enter an integer from {min} to {max}");
+        } while (!isCorrect);
+
+        return value;
     }
 
-    public static void ReadInt(string prompt, Action<int> assign)
+    public static string ReadText(string prompt)
     {
-        ReadString(prompt, line =>
+        string line;
+        do
         {
-            if (!int.TryParse(line, out var number))
-                throw new ArgumentException("Enter an integer");
-            assign(number);
-        });
+            Console.WriteLine(prompt);
+            line = (Console.ReadLine() ?? "").Trim();
+            if (line == "")
+                Console.WriteLine("Must not be empty");
+        } while (line == "");
+
+        return line;
     }
 }

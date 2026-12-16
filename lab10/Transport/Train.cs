@@ -2,31 +2,12 @@ namespace Transport;
 
 public class Train : Vehicle
 {
-    public const int MinNumber = 1;
-    public const int MaxNumber = 999;
+    public const int MinWagons = 8;
     public const int MaxWagons = 20;
-    public const int MinWagonCapacity = 1;
-    public const int MaxWagonCapacity = 150;
+    public const int MinWagonCapacity = 36;
+    public const int MaxWagonCapacity = 54;
 
-    private static readonly string[] trainBrands = ["Siemens", "Stadler", "TMH", "Alstom"];
-    private static readonly string[] trainModels = ["Desiro", "FLIRT", "EP2D", "Coradia"];
-    private static readonly string[] directions = ["Perm - Moscow", "Perm - Kazan", "Perm - Yekaterinburg", "Moscow - Saint Petersburg"];
-
-    private int number;
-    private string direction = "";
     private int[] wagonCapacities = [];
-
-    public int Number
-    {
-        get => number;
-        set => number = CheckRange(value, MinNumber, MaxNumber, "Number");
-    }
-
-    public string Direction
-    {
-        get => direction;
-        set => direction = CheckText(value, "Direction");
-    }
 
     public int[] WagonCapacities
     {
@@ -35,7 +16,7 @@ public class Train : Vehicle
         {
             if (value == null)
                 throw new ArgumentException("Wagons must not be null");
-            CheckRange(value.Length, 1, MaxWagons, "Wagon count");
+            CheckRange(value.Length, MinWagons, MaxWagons, "Wagon count");
             foreach (var wagonCapacity in value)
                 CheckWagonCapacity(wagonCapacity);
             wagonCapacities = value;
@@ -44,24 +25,20 @@ public class Train : Vehicle
 
     public Train()
     {
-        Number = MinNumber;
-        Direction = "Unknown";
-        WagonCapacities = [MinWagonCapacity];
+        var capacities = new int[MinWagons];
+        Array.Fill(capacities, MinWagonCapacity);
+        WagonCapacities = capacities;
     }
 
-    public Train(string brand, string model, int year, int number, string direction, int[] wagonCapacities)
+    public Train(string brand, string model, int year, int[] wagonCapacities)
         : base(brand, model, year)
     {
-        Number = number;
-        Direction = direction;
         WagonCapacities = wagonCapacities;
     }
 
-    public Train(Train mold) : base(mold)
+    public Train(Train v) : base(v)
     {
-        Number = mold.Number;
-        Direction = mold.Direction;
-        WagonCapacities = CopyArray(mold.WagonCapacities);
+        WagonCapacities = (int[])v.WagonCapacities.Clone();
     }
 
     public int GetSeatCount()
@@ -78,49 +55,40 @@ public class Train : Vehicle
         WagonCapacities[wagon] = CheckWagonCapacity(capacity);
     }
 
-    public override void Show()
+    public override void ShowVirtual()
     {
-        Console.WriteLine($"Train: {GetTrainInfo()}");
+        Console.WriteLine($"Train: {PrintFormatString()}");
     }
 
-    public new void Print()
+    public new void ShowNonVirtual()
     {
-        Console.WriteLine($"Train: {GetTrainInfo()}");
+        Console.WriteLine($"Train: {PrintFormatString()}");
     }
 
     public override void Init()
     {
         base.Init();
-        ConsoleInput.ReadInt($"Number ({MinNumber}-{MaxNumber}): ", value => Number = value);
-        ConsoleInput.ReadString("Direction: ", value => Direction = value);
-        var wagonCount = 0;
-        ConsoleInput.ReadInt($"Wagon count (1-{MaxWagons}): ", value => wagonCount = CheckRange(value, 1, MaxWagons, "Wagon count"));
+        var wagonCount = ConsoleInput.ReadInt("Wagon count", MinWagons, MaxWagons);
         var capacities = new int[wagonCount];
         for (var i = 0; i < wagonCount; i++)
-        {
-            var wagon = i;
-            ConsoleInput.ReadInt($"Seats in wagon {wagon + 1}: ", value => capacities[wagon] = CheckWagonCapacity(value));
-        }
+            capacities[i] = ConsoleInput.ReadInt(
+                $"Seats in wagon {i + 1}", MinWagonCapacity,
+                MaxWagonCapacity);
         WagonCapacities = capacities;
     }
 
     public override void RandomInit()
     {
         base.RandomInit();
-        SetRandomName(trainBrands, trainModels);
-        Number = random.Next(MinNumber, MaxNumber + 1);
-        Direction = directions[random.Next(directions.Length)];
-        var capacities = new int[random.Next(1, 9)];
+        var capacities = new int[random.Next(MinWagons, MaxWagons + 1)];
         for (var i = 0; i < capacities.Length; i++)
-            capacities[i] = random.Next(30, 81);
+            capacities[i] = random.Next(MinWagonCapacity, MaxWagonCapacity + 1);
         WagonCapacities = capacities;
     }
 
     public override bool Equals(object? obj)
     {
         if (!base.Equals(obj) || obj is not Train other)
-            return false;
-        if (Number != other.Number || Direction != other.Direction)
             return false;
         if (WagonCapacities.Length != other.WagonCapacities.Length)
             return false;
@@ -129,12 +97,13 @@ public class Train : Vehicle
             if (WagonCapacities[i] != other.WagonCapacities[i])
                 return false;
         }
+
         return true;
     }
 
-    public override int GetHashCode()
+    public override string ToString()
     {
-        return HashCode.Combine(base.GetHashCode(), Number, Direction, WagonCapacities.Length);
+        return $"Train: {PrintFormatString()}";
     }
 
     public override object Clone()
@@ -142,18 +111,10 @@ public class Train : Vehicle
         return new Train(this);
     }
 
-    protected string GetTrainInfo()
+    protected string PrintFormatString()
     {
-        return $"{Brand} {Model}, {Year}, No {Number} {Direction}, "
-            + $"wagons: {string.Join(" ", WagonCapacities)} ({GetSeatCount()} seats)";
-    }
-
-    protected static int[] CopyArray(int[] source)
-    {
-        var copy = new int[source.Length];
-        for (var i = 0; i < source.Length; i++)
-            copy[i] = source[i];
-        return copy;
+        return $"{Brand} {Model}, {Year}, "
+               + $"wagons: {string.Join(" ", WagonCapacities)} ({GetSeatCount()} seats)";
     }
 
     private static int CheckWagonCapacity(int value)

@@ -4,17 +4,23 @@ namespace Tests;
 
 public class VehicleTests
 {
+    private static Vehicle CreateVehicle()
+    {
+        return new Vehicle("Bord", "Model B", 2015);
+    }
+
     [Fact]
     public void Constructors_SetFields()
     {
         var empty = new Vehicle();
-        var vehicle = new Vehicle("KAMAZ", "5490", 2015);
+        var vehicle = CreateVehicle();
         var copy = new Vehicle(vehicle);
 
-        Assert.Equal("Unknown", empty.Brand);
-        Assert.Equal(Vehicle.MaxYear, empty.Year);
-        Assert.Equal("KAMAZ", vehicle.Brand);
-        Assert.Equal("5490", vehicle.Model);
+        Assert.Equal("Ford", empty.Brand);
+        Assert.Equal("Model T", empty.Model);
+        Assert.Equal(Vehicle.MinYear, empty.Year);
+        Assert.Equal("Bord", vehicle.Brand);
+        Assert.Equal("Model B", vehicle.Model);
         Assert.Equal(2015, vehicle.Year);
         Assert.Equal(vehicle, copy);
         Assert.NotSame(vehicle, copy);
@@ -40,52 +46,48 @@ public class VehicleTests
         Assert.Throws<ArgumentException>(() => vehicle.Year = Vehicle.MaxYear + 1);
     }
 
-    [Theory]
-    [InlineData("")]
-    [InlineData("   ")]
-    public void BrandAndModel_Empty_Throw(string value)
+    [Fact]
+    public void BrandAndModel_Empty_Throw()
     {
         var vehicle = new Vehicle();
 
-        Assert.Throws<ArgumentException>(() => vehicle.Brand = value);
-        Assert.Throws<ArgumentException>(() => vehicle.Model = value);
+        Assert.Throws<ArgumentException>(() => vehicle.Brand = "");
+        Assert.Throws<ArgumentException>(() => vehicle.Model = "");
+        Assert.Throws<ArgumentException>(() => vehicle.Brand = "   ");
+        Assert.Throws<ArgumentException>(() => vehicle.Model = "   ");
     }
 
     [Fact]
     public void Equals_ComparesTypeAndEveryField()
     {
-        var vehicle = new Vehicle("KAMAZ", "5490", 2015);
+        var vehicle = CreateVehicle();
 
-        Assert.True(vehicle.Equals(new Vehicle("KAMAZ", "5490", 2015)));
-        Assert.False(vehicle.Equals(new Vehicle("MAZ", "5490", 2015)));
-        Assert.False(vehicle.Equals(new Vehicle("KAMAZ", "206", 2015)));
-        Assert.False(vehicle.Equals(new Vehicle("KAMAZ", "5490", 2016)));
+        Assert.True(vehicle.Equals(CreateVehicle()));
+        Assert.False(vehicle.Equals(new Vehicle("Cord", "Model B", 2015)));
+        Assert.False(vehicle.Equals(new Vehicle("Bord", "Model C", 2015)));
+        Assert.False(vehicle.Equals(new Vehicle("Bord", "Model B", 2016)));
         Assert.False(vehicle.Equals(null));
-        Assert.False(vehicle.Equals(new Car("KAMAZ", "5490", 2015, "A123BC", 2)));
+        Assert.False(vehicle.Equals(new Car("Bord", "Model B", 2015, Car.MinCapacity)));
     }
 
     [Fact]
-    public void GetHashCode_OfEqualVehicles_IsEqual()
+    public void CompareTo_ComparesBrandModelYear()
     {
-        Assert.Equal(new Vehicle("KAMAZ", "5490", 2015).GetHashCode(), new Vehicle("KAMAZ", "5490", 2015).GetHashCode());
-    }
+        var vehicle = CreateVehicle();
 
-    [Fact]
-    public void CompareTo_ComparesYears()
-    {
-        var vehicle = new Vehicle("KAMAZ", "5490", 2015);
-
-        Assert.True(vehicle.CompareTo(new Vehicle("MAZ", "206", 2010)) > 0);
-        Assert.Equal(0, vehicle.CompareTo(new Car("Lada", "Vesta", 2015, "A123BC", 5)));
-        Assert.True(vehicle.CompareTo(new Vehicle("MAZ", "206", 2020)) < 0);
+        Assert.True(vehicle.CompareTo(new Vehicle("Cord", "Model A", 2000)) < 0);
+        Assert.True(vehicle.CompareTo(new Vehicle("Bord", "Model A", 2020)) > 0);
+        Assert.True(vehicle.CompareTo(new Vehicle("Bord", "Model B", 2020)) < 0);
+        Assert.True(vehicle.CompareTo(new Vehicle("Bord", "Model B", 2010)) > 0);
+        Assert.Equal(0, vehicle.CompareTo(new Car("Bord", "Model B", 2015, Car.MinCapacity)));
         Assert.True(vehicle.CompareTo(null) > 0);
-        Assert.Throws<ArgumentException>(() => vehicle.CompareTo("KAMAZ"));
+        Assert.Throws<ArgumentException>(() => vehicle.CompareTo("Bord"));
     }
 
     [Fact]
     public void CloneAndShallowCopy_ReturnEqualNewObjects()
     {
-        var vehicle = new Vehicle("KAMAZ", "5490", 2015);
+        var vehicle = CreateVehicle();
 
         var clone = vehicle.Clone();
         var shallow = vehicle.ShallowCopy();
@@ -98,37 +100,21 @@ public class VehicleTests
     }
 
     [Fact]
-    public void ShowIsVirtual_PrintIsNot()
+    public void GetHashCode_CopyIsFoundAsKey()
     {
-        var vehicle = new Vehicle("KAMAZ", "5490", 2015);
-        Vehicle car = new Car("Lada", "Vesta", 2020, "A123BC", 5);
+        var vehicle = CreateVehicle();
+        var copy = new Vehicle(vehicle);
+        var dictionary = new Dictionary<Vehicle, int>();
 
-        Assert.Equal("Vehicle: KAMAZ 5490, 2015", TestConsole.Run(vehicle.Show));
-        var shown = TestConsole.Run(car.Show);
-        var printed = TestConsole.Run(car.Print);
+        dictionary.Add(vehicle, 1);
 
-        Assert.Equal("Car: Lada Vesta, 2020, plate A123BC, 5 seats", shown);
-        Assert.Equal("Vehicle: Lada Vesta, 2020", printed);
+        Assert.Equal(vehicle.GetHashCode(), copy.GetHashCode());
+        Assert.True(dictionary.ContainsKey(copy));
     }
 
     [Fact]
-    public void RandomInit_SetsValidValues()
+    public void ToString_ReturnsDescription()
     {
-        var vehicle = new Vehicle();
-
-        vehicle.RandomInit();
-
-        Assert.False(string.IsNullOrWhiteSpace(vehicle.Brand));
-        Assert.InRange(vehicle.Year, Vehicle.MinYear, Vehicle.MaxYear);
-    }
-
-    [Fact]
-    public void Init_RepeatsUntilInputIsValid()
-    {
-        var vehicle = new Vehicle();
-
-        TestConsole.Run(vehicle.Init, "", "KAMAZ", "5490", "year", "1800", "2015");
-
-        Assert.Equal(new Vehicle("KAMAZ", "5490", 2015), vehicle);
+        Assert.Equal("Vehicle: Bord Model B, 2015", CreateVehicle().ToString());
     }
 }

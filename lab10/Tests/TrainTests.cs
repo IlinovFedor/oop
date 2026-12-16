@@ -6,7 +6,7 @@ public class TrainTests
 {
     private static Train CreateTrain()
     {
-        return new Train("Siemens", "Desiro", 2015, 72, "Perm - Moscow", [50, 60, 70]);
+        return new Train("Bord", "Model B", 2015, [40, 42, 44, 46, 48, 50, 52, 54]);
     }
 
     [Fact]
@@ -15,11 +15,8 @@ public class TrainTests
         var empty = new Train();
         var train = CreateTrain();
 
-        Assert.Equal(Train.MinNumber, empty.Number);
-        Assert.Equal([Train.MinWagonCapacity], empty.WagonCapacities);
-        Assert.Equal(72, train.Number);
-        Assert.Equal("Perm - Moscow", train.Direction);
-        Assert.Equal([50, 60, 70], train.WagonCapacities);
+        Assert.Equal(TestData.Wagons(Train.MinWagonCapacity), empty.WagonCapacities);
+        Assert.Equal([40, 42, 44, 46, 48, 50, 52, 54], train.WagonCapacities);
     }
 
     [Fact]
@@ -34,48 +31,59 @@ public class TrainTests
     }
 
     [Fact]
-    public void NumberAndDirection_Invalid_Throw()
-    {
-        var train = new Train();
-
-        train.Number = Train.MaxNumber;
-
-        Assert.Equal(Train.MaxNumber, train.Number);
-        Assert.Throws<ArgumentException>(() => train.Number = Train.MinNumber - 1);
-        Assert.Throws<ArgumentException>(() => train.Number = Train.MaxNumber + 1);
-        Assert.Throws<ArgumentException>(() => train.Direction = "");
-    }
-
-    [Fact]
     public void WagonCapacities_Invalid_Throw()
     {
         var train = new Train();
+        var capacity = TestData.MiddleWagonCapacity;
 
         Assert.Throws<ArgumentException>(() => train.WagonCapacities = null!);
-        Assert.Throws<ArgumentException>(() => train.WagonCapacities = []);
-        Assert.Throws<ArgumentException>(() => train.WagonCapacities = new int[Train.MaxWagons + 1]);
-        Assert.Throws<ArgumentException>(() => train.WagonCapacities = [50, Train.MinWagonCapacity - 1]);
-        Assert.Throws<ArgumentException>(() => train.WagonCapacities = [50, Train.MaxWagonCapacity + 1]);
+        Assert.Throws<ArgumentException>(() => train.WagonCapacities = TestData.Wagons(capacity, Train.MinWagons - 1));
+        Assert.Throws<ArgumentException>(() => train.WagonCapacities = TestData.Wagons(capacity, Train.MaxWagons + 1));
+        Assert.Throws<ArgumentException>(() => train.WagonCapacities = TestData.Wagons(Train.MinWagonCapacity - 1));
+        Assert.Throws<ArgumentException>(() => train.WagonCapacities = TestData.Wagons(Train.MaxWagonCapacity + 1));
+    }
+
+    [Fact]
+    public void WagonCapacities_Boundaries_AreAccepted()
+    {
+        var train = new Train();
+
+        train.WagonCapacities = TestData.Wagons();
+        Assert.Equal(Train.MinWagons, train.WagonCapacities.Length);
+
+        train.WagonCapacities = TestData.Wagons(TestData.MiddleWagonCapacity, TestData.MiddleWagons);
+        Assert.Equal(TestData.MiddleWagons, train.WagonCapacities.Length);
+
+        train.WagonCapacities = TestData.Wagons(Train.MaxWagonCapacity, Train.MaxWagons);
+        Assert.Equal(Train.MaxWagons, train.WagonCapacities.Length);
     }
 
     [Fact]
     public void GetSeatCount_SumsWagons()
     {
-        Assert.Equal(1, new Train().GetSeatCount());
-        Assert.Equal(180, CreateTrain().GetSeatCount());
+        var middle = new Train("Bord", "Model B", 2015, TestData.Wagons(TestData.MiddleWagonCapacity, TestData.MiddleWagons));
+        var max = new Train("Bord", "Model B", 2015, TestData.Wagons(Train.MaxWagonCapacity, Train.MaxWagons));
+
+        Assert.Equal(376, CreateTrain().GetSeatCount());
+        Assert.Equal(630, middle.GetSeatCount());
+        Assert.Equal(1080, max.GetSeatCount());
     }
 
     [Fact]
     public void SetWagonCapacity_ChangesOneWagon()
     {
         var train = CreateTrain();
+        var last = train.WagonCapacities.Length - 1;
 
-        train.SetWagonCapacity(2, 10);
+        train.SetWagonCapacity(0, Train.MinWagonCapacity);
+        train.SetWagonCapacity(last / 2, Train.MinWagonCapacity);
+        train.SetWagonCapacity(last, Train.MinWagonCapacity);
 
-        Assert.Equal([50, 60, 10], train.WagonCapacities);
-        Assert.Throws<ArgumentException>(() => train.SetWagonCapacity(-1, 10));
-        Assert.Throws<ArgumentException>(() => train.SetWagonCapacity(3, 10));
-        Assert.Throws<ArgumentException>(() => train.SetWagonCapacity(0, 0));
+        Assert.Equal([36, 42, 44, 36, 48, 50, 52, 36], train.WagonCapacities);
+        Assert.Throws<ArgumentException>(() => train.SetWagonCapacity(-1, Train.MinWagonCapacity));
+        Assert.Throws<ArgumentException>(() => train.SetWagonCapacity(last + 1, Train.MinWagonCapacity));
+        Assert.Throws<ArgumentException>(() => train.SetWagonCapacity(0, Train.MinWagonCapacity - 1));
+        Assert.Throws<ArgumentException>(() => train.SetWagonCapacity(0, Train.MaxWagonCapacity + 1));
     }
 
     [Fact]
@@ -84,12 +92,11 @@ public class TrainTests
         var train = CreateTrain();
 
         Assert.True(train.Equals(CreateTrain()));
-        Assert.False(train.Equals(new Train("Siemens", "Desiro", 2016, 72, "Perm - Moscow", [50, 60, 70])));
-        Assert.False(train.Equals(new Train("Siemens", "Desiro", 2015, 73, "Perm - Moscow", [50, 60, 70])));
-        Assert.False(train.Equals(new Train("Siemens", "Desiro", 2015, 72, "Perm - Kazan", [50, 60, 70])));
-        Assert.False(train.Equals(new Train("Siemens", "Desiro", 2015, 72, "Perm - Moscow", [50, 60])));
-        Assert.False(train.Equals(new Train("Siemens", "Desiro", 2015, 72, "Perm - Moscow", [50, 60, 71])));
-        Assert.Equal(train.GetHashCode(), CreateTrain().GetHashCode());
+        Assert.False(train.Equals(new Train("Bord", "Model B", 2016, [40, 42, 44, 46, 48, 50, 52, 54])));
+        Assert.False(train.Equals(new Train("Bord", "Model B", 2015, [40, 42, 44, 46, 48, 50, 52, 54, 54])));
+        Assert.False(train.Equals(new Train("Bord", "Model B", 2015, [41, 42, 44, 46, 48, 50, 52, 54])));
+        Assert.False(train.Equals(new Train("Bord", "Model B", 2015, [40, 42, 44, 47, 48, 50, 52, 54])));
+        Assert.False(train.Equals(new Train("Bord", "Model B", 2015, [40, 42, 44, 46, 48, 50, 52, 53])));
     }
 
     [Fact]
@@ -99,41 +106,17 @@ public class TrainTests
         var clone = Assert.IsType<Train>(train.Clone());
         var shallow = train.ShallowCopy();
 
-        train.SetWagonCapacity(0, 10);
+        train.SetWagonCapacity(0, Train.MinWagonCapacity);
 
-        Assert.Equal([50, 60, 70], clone.WagonCapacities);
-        Assert.Equal([10, 60, 70], ((Train)shallow).WagonCapacities);
+        Assert.Equal([40, 42, 44, 46, 48, 50, 52, 54], clone.WagonCapacities);
+        Assert.Equal([36, 42, 44, 46, 48, 50, 52, 54], ((Train)shallow).WagonCapacities);
     }
 
     [Fact]
-    public void ShowAndPrint_WriteTrainInfo()
+    public void ToString_ReturnsDescription()
     {
-        var train = CreateTrain();
-        const string expected = "Train: Siemens Desiro, 2015, No 72 Perm - Moscow, wagons: 50 60 70 (180 seats)";
-
-        Assert.Equal(expected, TestConsole.Run(train.Show));
-        Assert.Equal(expected, TestConsole.Run(train.Print));
-    }
-
-    [Fact]
-    public void RandomInit_SetsValidValues()
-    {
-        var train = new Train();
-
-        train.RandomInit();
-
-        Assert.InRange(train.Number, Train.MinNumber, Train.MaxNumber);
-        Assert.InRange(train.WagonCapacities.Length, 1, Train.MaxWagons);
-    }
-
-    [Fact]
-    public void Init_ReadsEveryWagon()
-    {
-        var train = new Train();
-
-        TestConsole.Run(train.Init,
-            "Siemens", "Desiro", "2015", "72", "Perm - Moscow", "0", "3", "50", "200", "60", "70");
-
-        Assert.Equal(CreateTrain(), train);
+        Assert.Equal(
+            "Train: Bord Model B, 2015, wagons: 40 42 44 46 48 50 52 54 (376 seats)",
+            CreateTrain().ToString());
     }
 }

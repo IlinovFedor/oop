@@ -2,13 +2,10 @@ namespace Transport;
 
 public class Vehicle : IInit, IComparable, ICloneable
 {
-    public const int MinYear = 1886;
+    public const int MinYear = 1908;
     public static readonly int MaxYear = DateTime.Today.Year;
 
     protected static readonly Random random = new();
-
-    private static readonly string[] randomBrands = ["KAMAZ", "LiAZ", "Volvo", "MAZ"];
-    private static readonly string[] randomModels = ["5490", "5292", "FH16", "206"];
 
     private string brand = "";
     private string model = "";
@@ -34,9 +31,9 @@ public class Vehicle : IInit, IComparable, ICloneable
 
     public Vehicle()
     {
-        Brand = "Unknown";
-        Model = "Unknown";
-        Year = MaxYear;
+        Brand = "Ford";
+        Model = "Model T";
+        Year = MinYear;
     }
 
     public Vehicle(string brand, string model, int year)
@@ -46,47 +43,53 @@ public class Vehicle : IInit, IComparable, ICloneable
         Year = year;
     }
 
-    public Vehicle(Vehicle mold)
+    public Vehicle(Vehicle v)
     {
-        Brand = mold.Brand;
-        Model = mold.Model;
-        Year = mold.Year;
+        Brand = v.Brand;
+        Model = v.Model;
+        Year = v.Year;
     }
 
-    public virtual void Show()
+    public virtual void ShowVirtual()
     {
         Console.WriteLine($"Vehicle: {Brand} {Model}, {Year}");
     }
 
-    public void Print()
+    public void ShowNonVirtual()
     {
         Console.WriteLine($"Vehicle: {Brand} {Model}, {Year}");
     }
 
     public virtual void Init()
     {
-        ConsoleInput.ReadString("Brand: ", value => Brand = value);
-        ConsoleInput.ReadString("Model: ", value => Model = value);
-        ConsoleInput.ReadInt($"Year ({MinYear}-{MaxYear}): ", value => Year = value);
+        Brand = ConsoleInput.ReadText("Brand: ");
+        Model = ConsoleInput.ReadText("Model: ");
+        Year = ConsoleInput.ReadInt("Year", MinYear, MaxYear);
     }
 
     public virtual void RandomInit()
     {
-        SetRandomName(randomBrands, randomModels);
-        Year = random.Next(1990, MaxYear + 1);
+        Brand = $"{GetRandomUpperLetter()}ord";
+        Model = $"Model {GetRandomUpperLetter()}";
+        Year = random.Next(MinYear, MaxYear + 1);
     }
 
     public override bool Equals(object? obj)
     {
         if (obj == null || obj.GetType() != GetType())
             return false;
-        var other = (Vehicle)obj;
-        return Brand == other.Brand && Model == other.Model && Year == other.Year;
+        var v = (Vehicle)obj;
+        return Brand == v.Brand && Model == v.Model && Year == v.Year;
     }
 
     public override int GetHashCode()
     {
         return HashCode.Combine(Brand, Model, Year);
+    }
+
+    public override string ToString()
+    {
+        return $"Vehicle: {Brand} {Model}, {Year}";
     }
 
     public int CompareTo(object? obj)
@@ -95,6 +98,12 @@ public class Vehicle : IInit, IComparable, ICloneable
             return 1;
         if (obj is not Vehicle other)
             throw new ArgumentException("Object is not a Vehicle");
+        var result = Brand.CompareTo(other.Brand);
+        if (result != 0)
+            return result;
+        result = Model.CompareTo(other.Model);
+        if (result != 0)
+            return result;
         return Year.CompareTo(other.Year);
     }
 
@@ -108,11 +117,9 @@ public class Vehicle : IInit, IComparable, ICloneable
         return (Vehicle)MemberwiseClone();
     }
 
-    protected void SetRandomName(string[] brands, string[] models)
+    protected static char GetRandomUpperLetter()
     {
-        var index = random.Next(brands.Length);
-        Brand = brands[index];
-        Model = models[index];
+        return (char)('A' + random.Next('Z' - 'A' + 1));
     }
 
     protected static int CheckRange(int value, int min, int max, string name)

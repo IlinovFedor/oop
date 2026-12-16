@@ -6,7 +6,7 @@ public class ExpressTests
 {
     private static Express CreateExpress()
     {
-        return new Express("Siemens", "Sapsan", 2009, 752, "Moscow - Saint Petersburg", [60, 60], 250);
+        return new Express("Bord", "Model B", 2015, TestData.Wagons(TestData.MiddleWagonCapacity), 250);
     }
 
     [Fact]
@@ -17,7 +17,6 @@ public class ExpressTests
 
         Assert.Equal(Express.MinSpeedLimit, new Express().MaxSpeed);
         Assert.Equal(250, express.MaxSpeed);
-        Assert.Equal(752, express.Number);
         Assert.Equal(express, copy);
         Assert.NotSame(express.WagonCapacities, copy.WagonCapacities);
     }
@@ -27,9 +26,11 @@ public class ExpressTests
     {
         var express = new Express();
 
+        express.MaxSpeed = Express.MinSpeedLimit;
+        Assert.Equal(Express.MinSpeedLimit, express.MaxSpeed);
         express.MaxSpeed = Express.MaxSpeedLimit;
-
         Assert.Equal(Express.MaxSpeedLimit, express.MaxSpeed);
+
         Assert.Throws<ArgumentException>(() => express.MaxSpeed = Express.MinSpeedLimit - 1);
         Assert.Throws<ArgumentException>(() => express.MaxSpeed = Express.MaxSpeedLimit + 1);
     }
@@ -38,14 +39,13 @@ public class ExpressTests
     public void Equals_ComparesSpeedAndType()
     {
         var express = CreateExpress();
-        var train = new Train("Siemens", "Sapsan", 2009, 752, "Moscow - Saint Petersburg", [60, 60]);
+        var train = new Train("Bord", "Model B", 2015, TestData.Wagons(TestData.MiddleWagonCapacity));
 
         Assert.True(express.Equals(CreateExpress()));
-        Assert.False(express.Equals(new Express("Siemens", "Sapsan", 2009, 752, "Moscow - Saint Petersburg", [60, 60], 251)));
-        Assert.False(express.Equals(new Express("Siemens", "Sapsan", 2009, 752, "Moscow - Saint Petersburg", [60, 61], 250)));
+        Assert.False(express.Equals(new Express("Bord", "Model B", 2015, TestData.Wagons(TestData.MiddleWagonCapacity), 251)));
+        Assert.False(express.Equals(new Express("Bord", "Model B", 2015, TestData.Wagons(TestData.MiddleWagonCapacity + 1), 250)));
         Assert.False(express.Equals(train));
         Assert.False(train.Equals(express));
-        Assert.Equal(express.GetHashCode(), CreateExpress().GetHashCode());
     }
 
     [Fact]
@@ -60,34 +60,10 @@ public class ExpressTests
     }
 
     [Fact]
-    public void ShowAndPrint_WriteExpressInfo()
+    public void ToString_ReturnsDescription()
     {
-        var express = CreateExpress();
-        const string expected = "Express: Siemens Sapsan, 2009, No 752 Moscow - Saint Petersburg, "
-            + "wagons: 60 60 (120 seats), max speed 250 km/h";
-
-        Assert.Equal(expected, TestConsole.Run(express.Show));
-        Assert.Equal(expected, TestConsole.Run(express.Print));
-    }
-
-    [Fact]
-    public void RandomInit_SetsValidValues()
-    {
-        var express = new Express();
-
-        express.RandomInit();
-
-        Assert.InRange(express.MaxSpeed, Express.MinSpeedLimit, Express.MaxSpeedLimit);
-    }
-
-    [Fact]
-    public void Init_ReadsMaxSpeed()
-    {
-        var express = new Express();
-
-        TestConsole.Run(express.Init,
-            "Siemens", "Sapsan", "2009", "752", "Moscow - Saint Petersburg", "2", "60", "60", "500", "250");
-
-        Assert.Equal(CreateExpress(), express);
+        Assert.Equal(
+            "Express: Bord Model B, 2015, wagons: 45 45 45 45 45 45 45 45 (360 seats), max speed 250 km/h",
+            CreateExpress().ToString());
     }
 }

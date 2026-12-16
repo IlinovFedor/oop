@@ -6,7 +6,7 @@ public class CarTests
 {
     private static Car CreateCar()
     {
-        return new Car("Lada", "Vesta", 2020, "A123BC", 5);
+        return new Car("Bord", "Model B", 2015, 5);
     }
 
     [Fact]
@@ -16,41 +16,9 @@ public class CarTests
         var car = CreateCar();
         var copy = new Car(car);
 
-        Assert.Equal("A000AA", empty.Plate);
         Assert.Equal(Car.MinCapacity, empty.Capacity);
-        Assert.Equal("A123BC", car.Plate);
         Assert.Equal(5, car.Capacity);
         Assert.Equal(car, copy);
-        Assert.NotSame(car, copy);
-    }
-
-    [Theory]
-    [InlineData("A123BC")]
-    [InlineData("М777ОР")]
-    public void Plate_Valid_IsSet(string plate)
-    {
-        var car = new Car();
-
-        car.Plate = plate;
-
-        Assert.Equal(plate, car.Plate);
-    }
-
-    [Theory]
-    [InlineData(null)]
-    [InlineData("")]
-    [InlineData("A123B")]
-    [InlineData("A123BCD")]
-    [InlineData("1123BC")]
-    [InlineData("AB23BC")]
-    [InlineData("A12CBC")]
-    [InlineData("A1234C")]
-    [InlineData("A123B4")]
-    public void Plate_Invalid_Throws(string? plate)
-    {
-        var car = new Car();
-
-        Assert.Throws<ArgumentException>(() => car.Plate = plate!);
     }
 
     [Fact]
@@ -58,9 +26,11 @@ public class CarTests
     {
         var car = new Car();
 
+        car.Capacity = Car.MinCapacity;
+        Assert.Equal(Car.MinCapacity, car.Capacity);
         car.Capacity = Car.MaxCapacity;
-
         Assert.Equal(Car.MaxCapacity, car.Capacity);
+
         Assert.Throws<ArgumentException>(() => car.Capacity = Car.MinCapacity - 1);
         Assert.Throws<ArgumentException>(() => car.Capacity = Car.MaxCapacity + 1);
     }
@@ -71,10 +41,8 @@ public class CarTests
         var car = CreateCar();
 
         Assert.True(car.Equals(CreateCar()));
-        Assert.False(car.Equals(new Car("Lada", "Vesta", 2020, "B123BC", 5)));
-        Assert.False(car.Equals(new Car("Lada", "Vesta", 2020, "A123BC", 4)));
-        Assert.False(car.Equals(new Car("Lada", "Vesta", 2019, "A123BC", 5)));
-        Assert.Equal(car.GetHashCode(), CreateCar().GetHashCode());
+        Assert.False(car.Equals(new Car("Bord", "Model B", 2015, 4)));
+        Assert.False(car.Equals(new Car("Bord", "Model B", 2014, 5)));
     }
 
     [Fact]
@@ -89,31 +57,17 @@ public class CarTests
     }
 
     [Fact]
-    public void Print_HidesVehiclePrint()
+    public void BaseVehicle_ReturnsVehicleWithCarFields()
     {
-        var car = CreateCar();
+        var baseVehicle = CreateCar().BaseVehicle;
 
-        Assert.Equal("Car: Lada Vesta, 2020, plate A123BC, 5 seats", TestConsole.Run(car.Print));
+        Assert.IsType<Vehicle>(baseVehicle);
+        Assert.Equal(new Vehicle("Bord", "Model B", 2015), baseVehicle);
     }
 
     [Fact]
-    public void RandomInit_SetsValidValues()
+    public void ToString_ReturnsDescription()
     {
-        var car = new Car();
-
-        car.RandomInit();
-
-        Assert.Equal(6, car.Plate.Length);
-        Assert.InRange(car.Capacity, Car.MinCapacity, Car.MaxCapacity);
-    }
-
-    [Fact]
-    public void Init_ReadsVehicleAndCarFields()
-    {
-        var car = new Car();
-
-        TestConsole.Run(car.Init, "Lada", "Vesta", "2020", "123", "A123BC", "0", "5");
-
-        Assert.Equal(CreateCar(), car);
+        Assert.Equal("Car: Bord Model B, 2015, 5 seats", CreateCar().ToString());
     }
 }

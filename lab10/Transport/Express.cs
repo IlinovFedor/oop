@@ -5,9 +5,6 @@ public class Express : Train
     public const int MinSpeedLimit = 140;
     public const int MaxSpeedLimit = 400;
 
-    private static readonly string[] expressBrands = ["Siemens", "Talgo", "TMH"];
-    private static readonly string[] expressModels = ["Sapsan", "Strizh", "Ivolga"];
-
     private int maxSpeed;
 
     public int MaxSpeed
@@ -21,38 +18,37 @@ public class Express : Train
         MaxSpeed = MinSpeedLimit;
     }
 
-    public Express(string brand, string model, int year, int number, string direction, int[] wagonCapacities, int maxSpeed)
-        : base(brand, model, year, number, direction, wagonCapacities)
+    public Express(string brand, string model, int year, int[] wagonCapacities, int maxSpeed)
+        : base(brand, model, year, wagonCapacities)
     {
         MaxSpeed = maxSpeed;
     }
 
-    public Express(Express mold) : base(mold)
+    public Express(Express v) : base(v)
     {
-        MaxSpeed = mold.MaxSpeed;
+        MaxSpeed = v.MaxSpeed;
     }
 
-    public override void Show()
+    public override void ShowVirtual()
     {
-        Console.WriteLine($"Express: {GetTrainInfo()}, max speed {MaxSpeed} km/h");
+        Console.WriteLine($"Express: {PrintFormatString()}, max speed {MaxSpeed} km/h");
     }
 
-    public new void Print()
+    public new void ShowNonVirtual()
     {
-        Console.WriteLine($"Express: {GetTrainInfo()}, max speed {MaxSpeed} km/h");
+        Console.WriteLine($"Express: {PrintFormatString()}, max speed {MaxSpeed} km/h");
     }
 
     public override void Init()
     {
         base.Init();
-        ConsoleInput.ReadInt($"Max speed ({MinSpeedLimit}-{MaxSpeedLimit}): ", value => MaxSpeed = value);
+        MaxSpeed = ConsoleInput.ReadInt("Max speed", MinSpeedLimit, MaxSpeedLimit);
     }
 
     public override void RandomInit()
     {
         base.RandomInit();
-        SetRandomName(expressBrands, expressModels);
-        MaxSpeed = random.Next(MinSpeedLimit, 301);
+        MaxSpeed = random.Next(MinSpeedLimit, MaxSpeedLimit + 1);
     }
 
     public override bool Equals(object? obj)
@@ -60,9 +56,9 @@ public class Express : Train
         return base.Equals(obj) && obj is Express other && MaxSpeed == other.MaxSpeed;
     }
 
-    public override int GetHashCode()
+    public override string ToString()
     {
-        return HashCode.Combine(base.GetHashCode(), MaxSpeed);
+        return $"Express: {PrintFormatString()}, max speed {MaxSpeed} km/h";
     }
 
     public override object Clone()
