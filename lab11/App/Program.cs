@@ -243,6 +243,7 @@ public class Inputer
 
     private static void PrintSearchTime(string method, Func<bool> search)
     {
+        search(); search(); // warm-up: the first calls include JIT compilation and other one-time runtime work
         var stopwatch = Stopwatch.StartNew();
         var found = search();
         stopwatch.Stop();
