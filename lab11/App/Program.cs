@@ -93,6 +93,12 @@ public class Inputer
 
     private static void PrintHashtable(Hashtable table)
     {
+        if (table.Count == 0)
+        {
+            Console.WriteLine("Hashtable is empty");
+            return;
+        }
+
         Console.WriteLine("====== HASHTABLE ======");
         foreach (DictionaryEntry entry in table)
             Console.WriteLine(entry.Value);
@@ -171,6 +177,12 @@ public class Inputer
 
     private static void PrintVehicles(IEnumerable<Vehicle> vehicles)
     {
+        if (!vehicles.Any())
+        {
+            Console.WriteLine("Collection is empty");
+            return;
+        }
+
         Console.WriteLine("====== VEHICLES ======");
         foreach (var vehicle in vehicles)
             vehicle.ShowVirtual();
