@@ -20,6 +20,7 @@ public class Inputer
 {
     private const int VehicleCount = 10;
     private const int TestCollectionsCount = 1000;
+    private const int WarmUpRuns = 2;
 
     private static readonly Type[] Types = [typeof(Vehicle), typeof(Car), typeof(Train), typeof(Express)];
     private static Hashtable table = new Hashtable();
@@ -290,24 +291,53 @@ public class Inputer
         var carString = car.ToString();
         var baseVehicle = car.BaseVehicle;
         var baseString = baseVehicle.ToString();
-
+        var stopwatch = new Stopwatch();
+        var found = false;
         Console.WriteLine($"{name}: {car}");
-        PrintSearchTime("List<Car>.Contains", () => collections.Cars.Contains(car));
-        PrintSearchTime("List<string>.Contains", () => collections.CarStrings.Contains(carString));
-        PrintSearchTime("Dictionary<Vehicle, Car>.ContainsKey",
-            () => collections.CarsByVehicle.ContainsKey(baseVehicle));
-        PrintSearchTime("Dictionary<string, Car>.ContainsKey",
-            () => collections.CarsByString.ContainsKey(baseString));
-        PrintSearchTime("Dictionary<Vehicle, Car>.ContainsValue",
-            () => collections.CarsByVehicle.ContainsValue(car));
+
+        for (int i = 0; i <= WarmUpRuns; i++)
+        {
+            stopwatch.Restart();
+            found = collections.Cars.Contains(car);
+            stopwatch.Stop();
+        }
+        PrintSearchTime("List<Car>.Contains", stopwatch, found);
+
+        for (int i = 0; i <= WarmUpRuns; i++)
+        {
+            stopwatch.Restart();
+            found = collections.CarStrings.Contains(carString);
+            stopwatch.Stop();
+        }
+        PrintSearchTime("List<string>.Contains", stopwatch, found);
+
+        for (int i = 0; i <= WarmUpRuns; i++)
+        {
+            stopwatch.Restart();
+            found = collections.CarsByVehicle.ContainsKey(baseVehicle);
+            stopwatch.Stop();
+        }
+        PrintSearchTime("Dictionary<Vehicle, Car>.ContainsKey", stopwatch, found);
+
+        for (int i = 0; i <= WarmUpRuns; i++)
+        {
+            stopwatch.Restart();
+            found = collections.CarsByString.ContainsKey(baseString);
+            stopwatch.Stop();
+        }
+        PrintSearchTime("Dictionary<string, Car>.ContainsKey", stopwatch, found);
+
+        for (int i = 0; i <= WarmUpRuns; i++)
+        {
+            stopwatch.Restart();
+            found = collections.CarsByVehicle.ContainsValue(car);
+            stopwatch.Stop();
+        }
+        PrintSearchTime("Dictionary<Vehicle, Car>.ContainsValue", stopwatch, found);
     }
 
-    private static void PrintSearchTime(string method, Func<bool> search)
+    private static void PrintSearchTime(string method, Stopwatch stopwatch, bool found)
     {
-        search(); search(); // warm-up: the first calls include JIT compilation and other one-time runtime work
-        var stopwatch = Stopwatch.StartNew();
-        var found = search();
-        stopwatch.Stop();
         Console.WriteLine($"  {method,-40} {stopwatch.ElapsedTicks,8} ticks, found: {found}");
     }
 }
