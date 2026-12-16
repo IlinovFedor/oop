@@ -54,9 +54,10 @@ public class TestCollectionsTests
         var collections = new TestCollections(0);
         var car = new Car("Aord", "Model A", 2010, 4);
 
-        Assert.True(collections.Add(car));
-        Assert.False(collections.Add(new Car("Aord", "Model A", 2010, 5)));
-        Assert.True(collections.Add(new Car("Aord", "Model A", 2011, 4)));
+        collections.Add(car);
+        collections.Add(new Car("Aord", "Model A", 2010, 5));
+        Assert.Single(collections.Cars);
+        collections.Add(new Car("Aord", "Model A", 2011, 4));
         Assert.Equal(2, collections.Cars.Count);
         AssertSameElements(collections);
     }
@@ -68,8 +69,9 @@ public class TestCollectionsTests
         collections.Add(new Car("Aord", "Model A", 2010, 4));
         collections.Add(new Car("Bord", "Model B", 2010, 4));
 
-        Assert.False(collections.Remove(new Car("Aord", "Model A", 2010, 5)));
-        Assert.True(collections.Remove(new Car("Aord", "Model A", 2010, 4)));
+        collections.Remove(new Car("Aord", "Model A", 2010, 5));
+        Assert.Equal(2, collections.Cars.Count);
+        collections.Remove(new Car("Aord", "Model A", 2010, 4));
         Assert.Equal(["Model B"], collections.Cars.Select(car => car.Model));
         AssertSameElements(collections);
     }

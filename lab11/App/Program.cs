@@ -21,7 +21,7 @@ public class Inputer
     private const int VehicleCount = 10;
     private const int TestCollectionsCount = 1000;
 
-    private static readonly Type[] Types = [typeof(Vehicle), typeof(Car), typeof(Train), typeof(Express)];
+    private static readonly Type[] Types = new Type[] { typeof(Vehicle), typeof(Car), typeof(Train), typeof(Express) };
 
     public void ShowMenuMain()
     {
@@ -220,7 +220,7 @@ public class Inputer
 
         MeasureSearch(collections, "First", new Car(cars[0]));
         MeasureSearch(collections, "Middle", new Car(cars[cars.Count / 2]));
-        MeasureSearch(collections, "Last", new Car(cars[^1]));
+        MeasureSearch(collections, "Last", new Car(cars[cars.Count - 1]));
         MeasureSearch(collections, "Absent", new Car("Absent", "Car", Vehicle.MinYear, Car.MinCapacity));
     }
 
