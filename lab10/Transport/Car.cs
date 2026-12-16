@@ -62,6 +62,11 @@ public class Car : Vehicle
         return base.Equals(obj) && obj is Car other && Capacity == other.Capacity;
     }
 
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(base.GetHashCode(), Capacity);
+    }
+
     public override string ToString()
     {
         return $"Car: {Brand} {Model}, {Year}, {Capacity} seats";

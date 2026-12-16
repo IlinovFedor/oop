@@ -36,6 +36,15 @@ public class ExpressTests
     }
 
     [Fact]
+    public void GetHashCode_DependsOnSpeed()
+    {
+        var express = CreateExpress();
+
+        Assert.Equal(express.GetHashCode(), CreateExpress().GetHashCode());
+        Assert.NotEqual(express.GetHashCode(), new Express("Bord", "Model B", 2015, TestData.Wagons(TestData.MiddleWagonCapacity), 251).GetHashCode());
+    }
+
+    [Fact]
     public void Equals_ComparesSpeedAndType()
     {
         var express = CreateExpress();

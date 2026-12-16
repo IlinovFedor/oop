@@ -103,6 +103,14 @@ public class Train : Vehicle
         return true;
     }
 
+    public override int GetHashCode()
+    {
+        var hash = base.GetHashCode();
+        foreach (var wagonCapacity in WagonCapacities)
+            hash = HashCode.Combine(hash, wagonCapacity);
+        return hash;
+    }
+
     public override string ToString()
     {
         return $"Train: {PrintFormatString()}";

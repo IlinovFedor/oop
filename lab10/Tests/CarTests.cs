@@ -57,6 +57,15 @@ public class CarTests
     }
 
     [Fact]
+    public void GetHashCode_DependsOnCapacity()
+    {
+        var car = CreateCar();
+
+        Assert.Equal(car.GetHashCode(), CreateCar().GetHashCode());
+        Assert.NotEqual(car.GetHashCode(), new Car("Bord", "Model B", 2015, 4).GetHashCode());
+    }
+
+    [Fact]
     public void BaseVehicle_ReturnsVehicleWithCarFields()
     {
         var baseVehicle = CreateCar().BaseVehicle;

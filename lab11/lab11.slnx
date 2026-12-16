@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="../ConsoleUtils/ConsoleUtils.csproj" />
+  <Project Path="../lab10/Transport/Transport.csproj" />
+  <Project Path="App/App.csproj" />
+  <Project Path="Collections/Collections.csproj" />
+  <Project Path="Tests/Tests.csproj" />
+</Solution>

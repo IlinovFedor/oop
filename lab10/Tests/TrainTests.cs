@@ -31,6 +31,15 @@ public class TrainTests
     }
 
     [Fact]
+    public void GetHashCode_DependsOnWagons()
+    {
+        var train = CreateTrain();
+
+        Assert.Equal(train.GetHashCode(), new Train(train).GetHashCode());
+        Assert.NotEqual(train.GetHashCode(), new Train("Bord", "Model B", 2015, TestData.Wagons()).GetHashCode());
+    }
+
+    [Fact]
     public void WagonCapacities_Invalid_Throw()
     {
         var train = new Train();

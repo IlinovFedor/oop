@@ -58,6 +58,11 @@ public class Express : Train
         return base.Equals(obj) && obj is Express other && MaxSpeed == other.MaxSpeed;
     }
 
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(base.GetHashCode(), MaxSpeed);
+    }
+
     public override string ToString()
     {
         return $"Express: {PrintFormatString()}, max speed {MaxSpeed} km/h";

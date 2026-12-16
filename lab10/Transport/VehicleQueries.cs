@@ -2,7 +2,7 @@ namespace Transport;
 
 public static class VehicleQueries
 {
-    public static int CountByType(Vehicle[] vehicles, Type type)
+    public static int CountByType(IEnumerable<Vehicle> vehicles, Type type)
     {
         var count = 0;
         foreach (var vehicle in vehicles)
@@ -13,7 +13,7 @@ public static class VehicleQueries
         return count;
     }
 
-    public static int GetExpressSeatCount(Vehicle[] vehicles)
+    public static int GetExpressSeatCount(IEnumerable<Vehicle> vehicles)
     {
         var sum = 0;
         foreach (var vehicle in vehicles)
@@ -25,7 +25,7 @@ public static class VehicleQueries
         return sum;
     }
 
-    public static Car[] GetCarsWithMinCapacity(Vehicle[] vehicles, int minCapacity)
+    public static Car[] GetCarsWithMinCapacity(IEnumerable<Vehicle> vehicles, int minCapacity)
     {
         var cars = new List<Car>();
         foreach (var vehicle in vehicles)
