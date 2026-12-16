@@ -21,7 +21,9 @@ public class Inputer
     private const int VehicleCount = 10;
     private const int TestCollectionsCount = 1000;
 
-    private static readonly Type[] Types = new Type[] { typeof(Vehicle), typeof(Car), typeof(Train), typeof(Express) };
+    private static readonly Type[] Types = [typeof(Vehicle), typeof(Car), typeof(Train), typeof(Express)];
+    private static Hashtable table = new Hashtable();
+    private static Queue<Vehicle> queue = new Queue<Vehicle>();
 
     public void ShowMenuMain()
     {
@@ -70,49 +72,52 @@ public class Inputer
 
     private static void ShowMenuHashtable()
     {
-        var table = new Hashtable();
+        table = new Hashtable();
         while (table.Count < VehicleCount)
             VehicleCollections.Add(table, CreateRandomVehicle(table.Count));
         PrintHashtable(table);
 
         new Menu(
-            new KeyValuePair<string, Action>("Print", () => PrintHashtable(table)),
-            new KeyValuePair<string, Action>("Add", () => ActionAdd(table)),
-            new KeyValuePair<string, Action>("Remove", () => ActionRemove(table)),
-            new KeyValuePair<string, Action>("Number of vehicles of the given type",
-                () => ActionCountByType(VehicleCollections.ToArray(table))),
-            new KeyValuePair<string, Action>("Number of passengers in all expresses",
-                () => ActionExpressSeats(VehicleCollections.ToArray(table))),
+            new KeyValuePair<string, Action>("Print", ActionPrintHashtable),
+            new KeyValuePair<string, Action>("Add", ActionAdd),
+            new KeyValuePair<string, Action>("Remove", ActionRemove),
+            new KeyValuePair<string, Action>("Number of vehicles of the given type", ActionHashtableCountByType),
+            new KeyValuePair<string, Action>("Number of passengers in all expresses", ActionHashtableExpressSeats),
             new KeyValuePair<string, Action>("Cars with at least the given number of seats",
-                () => ActionCarsWithMinCapacity(VehicleCollections.ToArray(table))),
-            new KeyValuePair<string, Action>("Clone", () => PrintHashtable(VehicleCollections.DeepClone(table))),
-            new KeyValuePair<string, Action>("Sort", () => PrintVehicles(VehicleCollections.ToSortedArray(table))),
-            new KeyValuePair<string, Action>("Search", () => ActionSearch(table))
+                ActionHashtableCarsWithMinCapacity),
+            new KeyValuePair<string, Action>("Clone", ActionHashtableClone),
+            new KeyValuePair<string, Action>("Sort", ActionHashtableSort),
+            new KeyValuePair<string, Action>("Search", ActionHashtableSearch)
         ).Show();
     }
 
-    private static void PrintHashtable(Hashtable table)
+    private static void PrintHashtable(Hashtable hashtable)
     {
-        if (table.Count == 0)
+        if (hashtable.Count == 0)
         {
             Console.WriteLine("Hashtable is empty");
             return;
         }
 
         Console.WriteLine("====== HASHTABLE ======");
-        foreach (DictionaryEntry entry in table)
+        foreach (DictionaryEntry entry in hashtable)
             Console.WriteLine(entry.Value);
         Console.WriteLine("====== HASHTABLE ======");
     }
 
-    private static void ActionAdd(Hashtable table)
+    private static void ActionPrintHashtable()
+    {
+        PrintHashtable(table);
+    }
+
+    private static void ActionAdd()
     {
         if (!VehicleCollections.Add(table, ReadVehicle()))
             Console.WriteLine("Already exists");
         PrintHashtable(table);
     }
 
-    private static void ActionRemove(Hashtable table)
+    private static void ActionRemove()
     {
         var vehicle = ReadVehicle();
         if (!table.ContainsKey(vehicle))
@@ -125,44 +130,69 @@ public class Inputer
         PrintHashtable(table);
     }
 
-    private static void ActionSearch(Hashtable table)
+    private static void ActionHashtableCountByType()
+    {
+        ActionCountByType(VehicleCollections.ToArray(table));
+    }
+
+    private static void ActionHashtableExpressSeats()
+    {
+        ActionExpressSeats(VehicleCollections.ToArray(table));
+    }
+
+    private static void ActionHashtableCarsWithMinCapacity()
+    {
+        ActionCarsWithMinCapacity(VehicleCollections.ToArray(table));
+    }
+
+    private static void ActionHashtableClone()
+    {
+        PrintHashtable(VehicleCollections.DeepClone(table));
+    }
+
+    private static void ActionHashtableSort()
+    {
+        PrintVehicles(VehicleCollections.ToSortedArray(table));
+    }
+
+    private static void ActionHashtableSearch()
     {
         Console.WriteLine(table.ContainsKey(ReadVehicle()) ? "Found" : "Not found");
     }
 
     private static void ShowMenuQueue()
     {
-        var queue = new Queue<Vehicle>();
+        queue = new Queue<Vehicle>();
         for (int i = 0; i < VehicleCount; i++)
             queue.Enqueue(CreateRandomVehicle(i));
         PrintVehicles(queue);
 
         new Menu(
-            new KeyValuePair<string, Action>("Print", () => PrintVehicles(queue)),
-            new KeyValuePair<string, Action>("Add (Enqueue)", () => ActionEnqueue(queue)),
-            new KeyValuePair<string, Action>("Remove (Dequeue)", () => ActionDequeue(queue)),
-            new KeyValuePair<string, Action>("Number of vehicles of the given type", () => ActionCountByType(queue)),
-            new KeyValuePair<string, Action>("Number of passengers in all expresses", () => ActionExpressSeats(queue)),
+            new KeyValuePair<string, Action>("Print", ActionPrintQueue),
+            new KeyValuePair<string, Action>("Add (Enqueue)", ActionEnqueue),
+            new KeyValuePair<string, Action>("Remove (Dequeue)", ActionDequeue),
+            new KeyValuePair<string, Action>("Number of vehicles of the given type", ActionQueueCountByType),
+            new KeyValuePair<string, Action>("Number of passengers in all expresses", ActionQueueExpressSeats),
             new KeyValuePair<string, Action>("Cars with at least the given number of seats",
-                () => ActionCarsWithMinCapacity(queue)),
-            new KeyValuePair<string, Action>("Clone", () => PrintVehicles(VehicleCollections.DeepClone(queue))),
-            new KeyValuePair<string, Action>("Sort", () =>
-            {
-                VehicleCollections.Sort(queue);
-                PrintVehicles(queue);
-            }),
-            new KeyValuePair<string, Action>("Search",
-                () => Console.WriteLine(queue.Contains(ReadVehicle()) ? "Found" : "Not found"))
+                ActionQueueCarsWithMinCapacity),
+            new KeyValuePair<string, Action>("Clone", ActionQueueClone),
+            new KeyValuePair<string, Action>("Sort", ActionQueueSort),
+            new KeyValuePair<string, Action>("Search", ActionQueueSearch)
         ).Show();
     }
 
-    private static void ActionEnqueue(Queue<Vehicle> queue)
+    private static void ActionPrintQueue()
+    {
+        PrintVehicles(queue);
+    }
+
+    private static void ActionEnqueue()
     {
         queue.Enqueue(ReadVehicle());
         PrintVehicles(queue);
     }
 
-    private static void ActionDequeue(Queue<Vehicle> queue)
+    private static void ActionDequeue()
     {
         if (queue.Count == 0)
         {
@@ -173,6 +203,37 @@ public class Inputer
         Console.Write("Removed: ");
         queue.Dequeue().ShowVirtual();
         PrintVehicles(queue);
+    }
+
+    private static void ActionQueueCountByType()
+    {
+        ActionCountByType(queue);
+    }
+
+    private static void ActionQueueExpressSeats()
+    {
+        ActionExpressSeats(queue);
+    }
+
+    private static void ActionQueueCarsWithMinCapacity()
+    {
+        ActionCarsWithMinCapacity(queue);
+    }
+
+    private static void ActionQueueClone()
+    {
+        PrintVehicles(VehicleCollections.DeepClone(queue));
+    }
+
+    private static void ActionQueueSort()
+    {
+        VehicleCollections.Sort(queue);
+        PrintVehicles(queue);
+    }
+
+    private static void ActionQueueSearch()
+    {
+        Console.WriteLine(queue.Contains(ReadVehicle()) ? "Found" : "Not found");
     }
 
     private static void PrintVehicles(IEnumerable<Vehicle> vehicles)
