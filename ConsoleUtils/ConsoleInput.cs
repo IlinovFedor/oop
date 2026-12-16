@@ -1,4 +1,4 @@
-namespace ConsoleMenu;
+namespace ConsoleUtils;
 
 public static class ConsoleInput
 {

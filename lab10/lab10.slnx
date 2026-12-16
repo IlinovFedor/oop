@@ -1,5 +1,5 @@
 <Solution>
-  <Project Path="../ConsoleMenu/ConsoleMenu.csproj" />
+  <Project Path="../ConsoleUtils/ConsoleUtils.csproj" />
   <Project Path="App/App.csproj" />
   <Project Path="Tests/Tests.csproj" />
   <Project Path="Transport/Transport.csproj" />

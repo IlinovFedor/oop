@@ -1,4 +1,4 @@
-namespace ConsoleMenu;
+namespace ConsoleUtils;
 
 public class Menu(params KeyValuePair<string, Action>[] actions)
 {
