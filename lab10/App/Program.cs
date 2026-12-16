@@ -17,6 +17,9 @@ public class Inputer
 {
     private const int VehicleCount = 10;
 
+    private static Vehicle[] vehicles = new Vehicle[0];
+    private static IInit[] items = new IInit[0];
+
     public void ShowMenuMain()
     {
         new Menu(
@@ -54,7 +57,7 @@ public class Inputer
         return vehicles;
     }
 
-    private static void PrintVehicles(Vehicle[] vehicles)
+    private static void PrintVehicles()
     {
         Console.WriteLine("====== VEHICLES ======");
         foreach (var vehicle in vehicles)
@@ -64,7 +67,7 @@ public class Inputer
 
     private static void ActionPart1()
     {
-        var vehicles = CreateVehicles();
+        vehicles = CreateVehicles();
 
         Console.WriteLine("ShowVirtual():");
         foreach (var vehicle in vehicles)
@@ -78,23 +81,25 @@ public class Inputer
 
     private static void ShowMenuPart2()
     {
-        var vehicles = CreateVehicles();
-        PrintVehicles(vehicles);
+        vehicles = CreateVehicles();
+        PrintVehicles();
 
         new Menu(
-            new KeyValuePair<string, Action>("Number of vehicles of the given type", () => ActionCountByType(vehicles)),
-            new KeyValuePair<string, Action>("Number of passengers in all expresses", () => ActionExpressSeats(vehicles)),
-            new KeyValuePair<string, Action>("Cars with at least the given number of seats", () => ActionCarsWithMinCapacity(vehicles)),
-            new KeyValuePair<string, Action>("Print array", () => PrintVehicles(vehicles)),
-            new KeyValuePair<string, Action>("Generate new array", () =>
-            {
-                vehicles = CreateVehicles();
-                PrintVehicles(vehicles);
-            })
+            new KeyValuePair<string, Action>("Number of vehicles of the given type", ActionCountByType),
+            new KeyValuePair<string, Action>("Number of passengers in all expresses", ActionExpressSeats),
+            new KeyValuePair<string, Action>("Cars with at least the given number of seats", ActionCarsWithMinCapacity),
+            new KeyValuePair<string, Action>("Print array", PrintVehicles),
+            new KeyValuePair<string, Action>("Generate new array", ActionGenerateVehicles)
         ).Show();
     }
 
-    private static void ActionCountByType(Vehicle[] vehicles)
+    private static void ActionGenerateVehicles()
+    {
+        vehicles = CreateVehicles();
+        PrintVehicles();
+    }
+
+    private static void ActionCountByType()
     {
         Type[] types = [typeof(Vehicle), typeof(Car), typeof(Train), typeof(Express)];
         for (int i = 0; i < types.Length; i++)
@@ -104,12 +109,12 @@ public class Inputer
         Console.WriteLine($"{type.Name}: {VehicleQueries.CountByType(vehicles, type)}");
     }
 
-    private static void ActionExpressSeats(Vehicle[] vehicles)
+    private static void ActionExpressSeats()
     {
         Console.WriteLine($"Passengers: {VehicleQueries.GetExpressSeatCount(vehicles)}");
     }
 
-    private static void ActionCarsWithMinCapacity(Vehicle[] vehicles)
+    private static void ActionCarsWithMinCapacity()
     {
         var minCapacity = ConsoleInput.ReadInt("Enter number of seats", Car.MinCapacity, Car.MaxCapacity);
         var cars = VehicleQueries.GetCarsWithMinCapacity(vehicles, minCapacity);
@@ -130,39 +135,35 @@ public class Inputer
 
     private static void ShowMenuSorting()
     {
-        var vehicles = CreateVehicles();
-        PrintVehicles(vehicles);
+        vehicles = CreateVehicles();
+        PrintVehicles();
 
         new Menu(
-            new KeyValuePair<string, Action>("Sort by brand, model and year (IComparable)", () => ActionSort(vehicles)),
-            new KeyValuePair<string, Action>("Sort by year (IComparer)", () => ActionSortByYear(vehicles)),
-            new KeyValuePair<string, Action>("Binary search by year", () => ActionSearch(vehicles)),
-            new KeyValuePair<string, Action>("Print array", () => PrintVehicles(vehicles)),
-            new KeyValuePair<string, Action>("Generate new array", () =>
-            {
-                vehicles = CreateVehicles();
-                PrintVehicles(vehicles);
-            })
+            new KeyValuePair<string, Action>("Sort by brand, model and year (IComparable)", ActionSort),
+            new KeyValuePair<string, Action>("Sort by year (IComparer)", ActionSortByYear),
+            new KeyValuePair<string, Action>("Binary search by year", ActionSearch),
+            new KeyValuePair<string, Action>("Print array", PrintVehicles),
+            new KeyValuePair<string, Action>("Generate new array", ActionGenerateVehicles)
         ).Show();
     }
 
-    private static void ActionSort(Vehicle[] vehicles)
+    private static void ActionSort()
     {
         Array.Sort(vehicles);
-        PrintVehicles(vehicles);
+        PrintVehicles();
     }
 
-    private static void ActionSortByYear(Vehicle[] vehicles)
+    private static void ActionSortByYear()
     {
         Array.Sort(vehicles, new YearComparer());
-        PrintVehicles(vehicles);
+        PrintVehicles();
     }
 
-    private static void ActionSearch(Vehicle[] vehicles)
+    private static void ActionSearch()
     {
         var comparer = new YearComparer();
         Array.Sort(vehicles, comparer);
-        PrintVehicles(vehicles);
+        PrintVehicles();
 
         var year = ConsoleInput.ReadInt("Enter year", Vehicle.MinYear, Vehicle.MaxYear);
         var target = new Vehicle("Ford", "Model T", year);
@@ -175,33 +176,33 @@ public class Inputer
 
     private static void ShowMenuIInit()
     {
-        IInit[] items = [new Vehicle(), new Car(), new Train(), new Express(), new Driver()];
+        items = [new Vehicle(), new Car(), new Train(), new Express(), new Driver()];
         foreach (var item in items)
             item.RandomInit();
-        PrintItems(items);
+        PrintItems();
 
         new Menu(
-            new KeyValuePair<string, Action>("Print array", () => PrintItems(items)),
-            new KeyValuePair<string, Action>("RandomInit() for all elements", () => ActionRandomInit(items)),
-            new KeyValuePair<string, Action>("Init() for one element", () => ActionInit(items))
+            new KeyValuePair<string, Action>("Print array", PrintItems),
+            new KeyValuePair<string, Action>("RandomInit() for all elements", ActionRandomInit),
+            new KeyValuePair<string, Action>("Init() for one element", ActionInit)
         ).Show();
     }
 
-    private static void ActionRandomInit(IInit[] items)
+    private static void ActionRandomInit()
     {
         foreach (var item in items)
             item.RandomInit();
-        PrintItems(items);
+        PrintItems();
     }
 
-    private static void ActionInit(IInit[] items)
+    private static void ActionInit()
     {
         var index = ConsoleInput.ReadInt("Choose element", 1, items.Length);
         items[index - 1].Init();
-        PrintItems(items);
+        PrintItems();
     }
 
-    private static void PrintItems(IInit[] items)
+    private static void PrintItems()
     {
         Console.WriteLine("===== IINIT ARRAY =====");
         for (int i = 0; i < items.Length; i++)
